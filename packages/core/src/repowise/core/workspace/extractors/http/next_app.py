@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from repowise.core.ingestion.commonjs_exports import MODULE_EXPORTS_TOKENS
 from repowise.core.ingestion.framework_routes import (
     HTTP_METHODS,
     next_listed_handlers,
@@ -42,7 +43,7 @@ class NextAppDialect:
     name = "next-app"
     extensions = JS_TS
     # `module.exports =` serves a Pages Router handler from plain JS.
-    requires = ("export", "module.exports")
+    requires = ("export", *MODULE_EXPORTS_TOKENS)
 
     def extract(self, ctx: ScanContext) -> list[Contract]:
         path = next_route_path(ctx.rel_path)

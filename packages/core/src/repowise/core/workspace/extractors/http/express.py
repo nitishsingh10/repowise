@@ -26,6 +26,11 @@ import re
 from typing import TYPE_CHECKING
 
 from repowise.core.code_origin import path_origin
+from repowise.core.ingestion.commonjs_exports import (
+    CJS_EXPORT_TARGET_SOURCE,
+    MODULE_EXPORTS_SOURCE,
+    MODULE_EXPORTS_TOKENS,
+)
 from repowise.core.ingestion.framework_routes import (
     HTTP_METHODS,
     JS_DEFAULT_ROUTER_NAMES,
@@ -326,14 +331,14 @@ def _named_exports(content: str) -> set[str]:
 
 
 _NAMED_EXPORTS_RE = re.compile(
-    r"\bexport\s+(?:const|let|var)\s+([\w$]+)|\bexports\.([\w$]+)\s*=(?!=)"
-    r"|\b(?:module\.exports\s*=|export)\s*\{([^}]*)"
+    rf"\bexport\s+(?:const|let|var)\s+([\w$]+)|{CJS_EXPORT_TARGET_SOURCE}\s*\.\s*([\w$]+)\s*=(?!=)"
+    rf"|(?:{MODULE_EXPORTS_SOURCE}\s*=|\bexport)\s*\{{([^}}]*)"
 )
 _IDENT_RE = re.compile(r"[\w$]+")
 # One export list, ``module.exports = { ... }`` or ``export { ... }``, with the
 # module an ``export { ... } from '<module>'`` re-exports from.
 _EXPORT_LIST_RE = re.compile(
-    r"""\b(?:module\.exports\s*=|export)\s*\{([^}]*)\}(?:\s*from\s*['"]([^'"]+)['"])?"""
+    rf"""(?:{MODULE_EXPORTS_SOURCE}\s*=|\bexport)\s*\{{([^}}]*)\}}(?:\s*from\s*['"]([^'"]+)['"])?"""
 )
 # One entry of it: ``user``, ``user: admin`` (object key) or ``admin as user``.
 _EXPORT_PAIR_RE = re.compile(
@@ -341,7 +346,9 @@ _EXPORT_PAIR_RE = re.compile(
     r"|(?P<name>[\w$]+)(?:\s+as\s+(?P<alias>[\w$]+))?"
 )
 # ``exports.user = admin;`` (a comparison such as ``exports.x == y`` aside).
-_EXPORTS_ASSIGN_RE = re.compile(r"\bexports\.([\w$]+)\s*=(?!=)\s*([\w$]+)\s*(?:;|$)", re.MULTILINE)
+_EXPORTS_ASSIGN_RE = re.compile(
+    rf"{CJS_EXPORT_TARGET_SOURCE}\s*\.\s*([\w$]+)\s*=(?!=)\s*([\w$]+)\s*(?:;|$)", re.MULTILINE
+)
 
 
 def _named_export_re(var: str) -> re.Pattern[str]:
@@ -353,8 +360,8 @@ def _named_export_re(var: str) -> re.Pattern[str]:
     """
     v = re.escape(var)
     return re.compile(
-        rf"\bexport\s+(?:const|let|var)\s+{v}\b|\bexports\.{v}\s*="
-        rf"|\b(?:module\.exports\s*=|export)\s*\{{[^}}]*(?<![\w$]){v}(?![\w$])"
+        rf"\bexport\s+(?:const|let|var)\s+{v}\b|{CJS_EXPORT_TARGET_SOURCE}\s*\.\s*{v}\s*="
+        rf"|(?:{MODULE_EXPORTS_SOURCE}\s*=|\bexport)\s*\{{[^}}]*(?<![\w$]){v}(?![\w$])"
     )
 
 
@@ -372,7 +379,7 @@ class ExpressDialect:
     # names no router or mount itself.
     mount_requires = (
         *requires,
-        "module.exports",
+        *MODULE_EXPORTS_TOKENS,
         "exports.",
         "export {",
         "export{",

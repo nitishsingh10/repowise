@@ -20,6 +20,7 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from .commonjs_exports import CJS_EXPORT_TARGET_SOURCE, MODULE_EXPORTS_SOURCE
 from .framework_routes import RouteMatch, match_paren
 from .framework_routes_js import (
     call_arg_spans,
@@ -60,12 +61,12 @@ _ARROW_WINDOW = 300
 # What names a function from just before its head.
 _NAMED_BY_RE = re.compile(
     r"(?:(?:\b(?:const|let|var)\s+(?P<var>[\w$]+)\s*(?::[^=;\n]+)?=)"
-    r"|(?P<default>\bexport\s+default|\bmodule\.exports\s*=)"
-    r"|(?:\b(?:module\.)?exports\.(?P<cjs>[\w$]+)\s*=))"
+    rf"|(?P<default>\bexport\s+default|{MODULE_EXPORTS_SOURCE}\s*=)"
+    rf"|(?:{CJS_EXPORT_TARGET_SOURCE}\s*\.\s*(?P<cjs>[\w$]+)\s*=))"
     r"\s*(?P<fp>[\w$]+\s*\(\s*)?(?:async\s*)?$"
 )
 _ALIAS_RE = re.compile(
-    r"(?:\bexport\s+default|\bmodule\.exports\s*=)\s*(?:(?P<fp>[\w$]+)\s*\(\s*)?(?P<name>[\w$]+)\s*\)?\s*;?\s*$",
+    rf"(?:\bexport\s+default|{MODULE_EXPORTS_SOURCE}\s*=)\s*(?:(?P<fp>[\w$]+)\s*\(\s*)?(?P<name>[\w$]+)\s*\)?\s*;?\s*$",
     re.MULTILINE,
 )
 _FP_WRAPPERS = frozenset({"fp", "fastifyPlugin", "plugin"})

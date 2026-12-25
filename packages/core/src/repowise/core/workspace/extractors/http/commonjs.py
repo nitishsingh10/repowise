@@ -35,7 +35,11 @@ import posixpath
 import re
 from typing import TYPE_CHECKING
 
-from repowise.core.ingestion.commonjs_exports import EXPORTS_RE
+from repowise.core.ingestion.commonjs_exports import (
+    EXPORTS_RE,
+    MODULE_EXPORTS_SOURCE,
+    has_module_exports,
+)
 
 from ..langs import JS_EXTENSION_RE
 from ..strings import (
@@ -58,7 +62,7 @@ if TYPE_CHECKING:
 _KEY = "commonjs-exports:"
 # Present when any file of the repo exports members, so a file is only looked up then.
 _ANY = "commonjs-exports"
-_EXPORTS_OBJECT_RE = re.compile(r"module\.exports\s*=\s*\{")
+_EXPORTS_OBJECT_RE = re.compile(rf"{MODULE_EXPORTS_SOURCE}\s*=\s*\{{")
 _PROCESS_ENV_NAMED_RE = re.compile(r"""\bprocess\s*\[\s*(['"`])env\1""")
 _HEADER_OPEN_RE = re.compile(r"(?<![\w$.])(?:if|for(?:\s+await)?|while|with)\s*\(")
 # The end of the code before a statement that a control header or an expression holds.
@@ -121,7 +125,7 @@ def _entry_mounts(key: str, text: str | None, at: str, module: str) -> dict[str,
 
 def exports_mounts(ctx: ScanContext) -> dict[str, str]:
     """The string members *ctx*'s ``module.exports = {...}`` holds, as mount entries."""
-    if "module.exports" not in ctx.content:
+    if not has_module_exports(ctx.content):
         return {}
     content = ctx.content
     m = _EXPORTS_OBJECT_RE.search(content)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from tree_sitter import Node
 
+from ...commonjs_exports import has_module_exports
 from ...models import NamedBinding
 from ...resolvers.lwc import apex_specifier
 from ..helpers import node_text
@@ -434,7 +435,7 @@ def cjs_statement_is_reexport(stmt_node: Node, src: str) -> bool:
         parent = parent.parent
     head = node_text(ctx, src).split("require", 1)[0]
     stripped = head.lstrip()
-    return "module.exports" in head or stripped.startswith("exports.")
+    return has_module_exports(head) or stripped.startswith("exports.")
 
 
 def _collect_import_clause_specifiers(clause: Node, specifiers: list[Node]) -> bool:

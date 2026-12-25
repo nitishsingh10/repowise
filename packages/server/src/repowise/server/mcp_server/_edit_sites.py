@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from repowise.core.code_origin import UNMAINTAINED_ORIGINS, path_origin
 from repowise.core.fs_walk import PRUNED_DIRS, iter_glob
 from repowise.core.ingestion.celery_jobs import START_METHODS
+from repowise.core.ingestion.commonjs_exports import CJS_EXPORT_MENTION_RE, MODULE_EXPORTS_SOURCE
 from repowise.core.ingestion.languages.registry import REGISTRY
 from repowise.core.ingestion.resolution_basis import GUESS_PHRASE, is_guess
 from repowise.core.ingestion.symbol_identity import file_of_symbol, id_segment_name
@@ -118,9 +119,9 @@ _IMPORT_START = re.compile(
 # A statement that can hand a local name to other files: export lists, default
 # exports, CommonJS export assignments and Python ``__all__``.
 _EXPORT_START = re.compile(
-    r"^\s*(?:export\s*(?:\{|\*|default\b)|(?:module\.)?exports\b|__all__\b)"
+    rf"^\s*(?:export\s*(?:\{{|\*|default\b)|(?:{MODULE_EXPORTS_SOURCE}|\bexports\b)|__all__\b)"
 )
-_CJS_EXPORT = re.compile(r"\bmodule\.exports\b|(?<![\w$.])exports\.")
+_CJS_EXPORT = CJS_EXPORT_MENTION_RE
 _EXPORT_LINE = re.compile(r"^\s*export\b")
 _CALL_AFTER = re.compile(r"\s*(?:\?\.)?\(")
 # Uses of a name that cannot hand its binding on: a call, a member access,

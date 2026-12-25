@@ -31,6 +31,12 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from repowise.core.ingestion.commonjs_exports import (
+    CJS_EXPORT_TARGET_SOURCE,
+    CJS_NAMED_TARGET_RE,
+    MODULE_EXPORTS_SOURCE,
+)
+
 from ..strings import call_arguments
 from .mounts import compose_prefix, declare_mount, declared_mount
 
@@ -52,9 +58,9 @@ _FN_HEAD_RE = re.compile(
 )
 _PARAM_RE = re.compile(r"\s*(?:\.\.\.)?([A-Za-z_$][\w$]*)\s*(?:[?:=]|$)")
 # What a head's leading text says it is exported as.
-_DEFAULT_LEAD_RE = re.compile(r"(?:\bmodule\.exports\s*=|\bexport\s+default)\s*(?:async\s+)?$")
-_NAMED_LEAD_RE = re.compile(r"(?:\b(?:module\.)?exports\.[\w$]+\s*=\s*)+(?:async\s+)?$")
-_NAMED_NAME_RE = re.compile(r"exports\.([\w$]+)")
+_DEFAULT_LEAD_RE = re.compile(rf"(?:{MODULE_EXPORTS_SOURCE}\s*=|\bexport\s+default)\s*(?:async\s+)?$")
+_NAMED_LEAD_RE = re.compile(rf"(?:{CJS_EXPORT_TARGET_SOURCE}\s*\.\s*[\w$]+\s*=\s*)+(?:async\s+)?$")
+_NAMED_NAME_RE = CJS_NAMED_TARGET_RE
 _EXPORT_FN_LEAD_RE = re.compile(r"\bexport\s+(?:async\s+)?$")
 _VAR_LEAD_RE = re.compile(r"\b(?:const|let|var)\s+([\w$]+)\s*(?::[^=;]*)?=\s*(?:async\s+)?$")
 _ASYNC_TAIL_RE = re.compile(r"\basync$")

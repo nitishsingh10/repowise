@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from .commonjs_exports import MODULE_EXPORTS_SOURCE
 from .framework_routes import NEXT_APP_ROUTER_EXTS
 
 # `[id]`, `[...slug]`, `[[...slug]]` -> `{id}` / `{slug}`.
@@ -23,7 +24,7 @@ _NON_ROUTE_DIRS = frozenset({"__tests__", "__mocks__", "__fixtures__"})
 # (`export default startServerAndCreateNextHandler(server)`).
 _HANDLER_RE = re.compile(
     r"\b(?:req|res|request|response)\s*\.|\bNext(?:Api)?(?:Request|Response)\b"
-    r"|^[^\S\n]*(?:export\s+default|module\.exports\s*=)\s*(?:async\s+)?"
+    rf"|^[^\S\n]*(?:export\s+default|{MODULE_EXPORTS_SOURCE}\s*=)\s*(?:async\s+)?"
     r"(?:[\w$.]+\s*\(|function\b[^(]*\(\s*[\w$]+[^,)]*,|\(\s*[\w$]+[^,)]*,)",
     re.MULTILINE,
 )
@@ -34,7 +35,7 @@ _VERBS = "GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS"
 _METHOD_COMPARE_RE = re.compile(rf"""\.method\s*[!=]==?\s*['"`](?P<verb>{_VERBS})['"`]""")
 _METHOD_SWITCH_RE = re.compile(r"switch\s*\(\s*[\w$.]*\.method\s*\)")
 _METHOD_CASE_RE = re.compile(rf"""\bcase\s+['"`](?P<verb>{_VERBS})['"`]\s*:""")
-_DEFAULT_EXPORT_RE = re.compile(r"^[^\S\n]*(?:export\s+default\b|module\.exports\s*=)", re.MULTILINE)
+_DEFAULT_EXPORT_RE = re.compile(rf"^[^\S\n]*(?:export\s+default\b|{MODULE_EXPORTS_SOURCE}\s*=)", re.MULTILINE)
 
 
 def next_pages_api_path(rel_path: str) -> str | None:

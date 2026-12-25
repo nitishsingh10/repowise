@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from ..commonjs_exports import is_module_exports
 from ..tsconfig_resolver import source_names_of_written
 from .context import ResolverContext
 from .lwc import lwc_bundle_dir, resolve_lwc_module
@@ -384,7 +385,7 @@ def _exported_value(statement: Node) -> Node | None:
     if expression is None or expression.type != "assignment_expression":
         return None
     left = expression.child_by_field_name("left")
-    if left is None or left.text != b"module.exports":
+    if left is None or left.text is None or not is_module_exports(left.text.decode("utf-8", errors="replace")):
         return None
     return expression.child_by_field_name("right")
 

@@ -20,6 +20,8 @@ import keyword
 import posixpath
 import re
 
+from repowise.core.ingestion.commonjs_exports import MODULE_EXPORTS_SOURCE
+
 Binding = tuple[str, ...]
 
 _PY_BUILTINS = frozenset(n for n in dir(builtins) if not n.startswith("__"))
@@ -49,7 +51,7 @@ _JS_GLOBALS = frozenset(
 )
 _MAX_CONTINUATION = 60
 _JS_EXPORT_STATEMENT = re.compile(
-    r"^(export\s*\{|export\s+default\s+[\w$]+\s*;?$|module\.exports|exports\.)"
+    rf"^(?:export\s*\{{|export\s+default\s+[\w$]+\s*;?$|{MODULE_EXPORTS_SOURCE}|exports\.)"
 )
 _JS_EXTS = (".tsx", ".ts", ".jsx", ".js", ".mjs", ".cjs")
 

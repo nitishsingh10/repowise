@@ -19,6 +19,8 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from repowise.core.ingestion.commonjs_exports import has_module_exports
+
 from ..langs import JS_EXTENSION_RE
 
 if TYPE_CHECKING:
@@ -101,7 +103,7 @@ def url_builder_mounts(ctx: ScanContext) -> dict[str, str]:
         if template is not None:
             out[f"{_BUILDER_KEY}{module}:{name}"] = template
 
-    if "export default" in content or "module.exports" in content:
+    if "export default" in content or has_module_exports(content):
         for m in _OBJ_MEMBER_RE.finditer(content):
             name = m.group("name")
             template = normalize_builder_body(m.group("body"))
